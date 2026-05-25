@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VK Аналитик</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+
+:root {
+  --bg: #0a0d14;
+  --surface: #111520;
+  --surface2: #161b27;
+  --border: #1e2535;
+  --accent: #4f9cf9;
+  --accent2: #a78bfa;
+  --accent3: #34d399;
+  --accent4: #fb923c;
+  --text: #e2e8f0;
+  --text-muted: #64748b;
+  --text-dim: #94a3b8;
+  --male: #4f9cf9;
+  --female: #f472b6;
+  --unknown: #475569;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 24px 80px; }
+
+/* ── HEADER ── */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24px 0 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.logo {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px; font-weight: 600;
+  color: var(--accent); letter-spacing: 0.1em;
+}
+.logo span { color: var(--text-muted); font-weight: 400; }
+.header-right {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; color: var(--text-muted);
+}
+
+/* ── TOKEN SETUP SCREEN ── */
+#setup-screen {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 70vh; text-align: center;
+  padding: 40px 20px;
+}
+.setup-icon {
+  font-size: 48px; margin-bottom: 24px; opacity: 0.6;
+}
+.setup-title {
+  font-size: 28px; font-weight: 700;
+  letter-spacing: -0.02em; margin-bottom: 12px;
+}
+.setup-title span { color: var(--accent); }
+.setup-desc {
+  color: var(--text-muted); font-size: 15px; max-width: 480px;
+  line-height: 1.7; margin-bottom: 36px;
+}
+.token-form {
+  width: 100%; max-width: 560px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.token-input-wrap {
+  position: relative;
+}
+.token-input {
+  width: 100%; padding: 14px 48px 14px 16px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text);
+  font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+  outline: none; transition: border-color 0.2s;
+}
+.token-input:focus { border-color: var(--accent); }
+.token-input::placeholder { color: var(--text-muted); }
+.token-eye {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--text-muted);
+  cursor: pointer; font-size: 16px; padding: 4px;
+}
+.token-eye:hover { color: var(--text); }
+.btn-primary {
+  padding: 14px 28px;
+  background: var(--accent); color: #0a0d14;
+  border: none; border-radius: 10px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 15px; font-weight: 700;
+  cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+}
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.demo-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--text-dim); border-radius: 10px;
+  padding: 12px 28px; font-size: 14px;
+  cursor: pointer; transition: border-color 0.2s;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.demo-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+.how-to {
+  margin-top: 28px; padding: 20px 24px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; text-align: left; max-width: 560px; width: 100%;
+}
+.how-to h4 {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em;
+  color: var(--accent2); margin-bottom: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.how-to ol { padding-left: 18px; }
+.how-to li {
+  font-size: 13px; color: var(--text-dim);
+  line-height: 1.8; margin-bottom: 2px;
+}
+.how-to a { color: var(--accent); text-decoration: none; }
+.how-to a:hover { text-decoration: underline; }
+.how-to code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; background: var(--surface2);
+  padding: 1px 5px; border-radius: 3px; color: var(--accent3);
+}
+
+/* ── MAIN APP ── */
+#main-app { display: none; }
+
+/* ── SEARCH BAR ── */
+.search-section {
+  padding: 32px 0 28px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 36px;
+}
+.search-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em;
+  color: var(--accent3); margin-bottom: 10px;
+}
+.search-bar {
+  display: flex; gap: 10px; align-items: center;
+}
+.search-input-wrap {
+  flex: 1; position: relative;
+}
+.search-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); font-size: 16px; pointer-events: none;
+}
+.search-input {
+  width: 100%; padding: 14px 16px 14px 42px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 15px;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(79,156,249,0.12);
+}
+.search-input::placeholder { color: var(--text-muted); }
+.search-btn {
+  padding: 14px 24px;
+  background: var(--accent); color: #0a0d14;
+  border: none; border-radius: 10px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  transition: opacity 0.2s, transform 0.1s;
+  min-width: 120px;
+}
+.search-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.search-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.recent-searches {
+  margin-top: 12px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.recent-label {
+  font-size: 12px; color: var(--text-muted);
+  font-family: 'IBM Plex Mono', monospace;
+}
+.recent-tag {
+  padding: 4px 10px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 20px;
+  font-size: 12px; color: var(--text-dim); cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  transition: border-color 0.15s, color 0.15s;
+}
+.recent-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── STATES ── */
+#state-idle, #state-loading, #state-error, #state-result { display: none; }
+#state-idle.active, #state-loading.active, #state-error.active, #state-result.active { display: block; }
+
+.idle-placeholder {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 80px 20px; text-align: center;
+  color: var(--text-muted);
+}
+.idle-placeholder .big-icon { font-size: 56px; opacity: 0.2; margin-bottom: 16px; }
+.idle-placeholder p { font-size: 15px; }
+
+/* ── LOADER ── */
+.loader-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 80px 20px; gap: 20px;
+}
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-text {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px; color: var(--text-muted);
+}
+.loader-steps { list-style: none; text-align: left; }
+.loader-steps li {
+  font-size: 13px; color: var(--text-muted);
+  padding: 4px 0;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.loader-steps li.done { color: var(--accent3); }
+.loader-steps li.done::before { content: '✓ '; }
+.loader-steps li.active { color: var(--accent); }
+.loader-steps li.active::before { content: '→ '; }
+.loader-steps li.pending::before { content: '○ '; color: var(--text-muted); }
+
+/* ── ERROR ── */
+.error-box {
+  margin: 40px auto; max-width: 480px;
+  background: var(--surface); border: 1px solid #ef4444;
+  border-radius: 12px; padding: 28px; text-align: center;
+}
+.error-icon { font-size: 36px; margin-bottom: 12px; }
+.error-title { font-size: 16px; font-weight: 600; color: #ef4444; margin-bottom: 8px; }
+.error-msg { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+.error-retry {
+  margin-top: 20px; padding: 10px 24px;
+  background: none; border: 1px solid #ef4444;
+  border-radius: 8px; color: #ef4444;
+  cursor: pointer; font-size: 14px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  transition: background 0.2s;
+}
+.error-retry:hover { background: #ef444420; }
+
+/* ── RESULT ── */
+.group-hero {
+  display: flex; align-items: center; gap: 20px;
+  padding: 24px 28px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; margin-bottom: 28px;
+}
+.group-avatar {
+  width: 64px; height: 64px; border-radius: 12px;
+  background: var(--surface2); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; overflow: hidden;
+}
+.group-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.group-name { font-size: 22px; font-weight: 700; }
+.group-meta {
+  display: flex; gap: 16px; margin-top: 6px; flex-wrap: wrap;
+}
+.group-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; color: var(--text-muted);
+  display: flex; align-items: center; gap: 5px;
+}
+.group-badge .val { color: var(--text); font-weight: 600; }
+.verified-check { color: var(--accent3); }
+.group-vk-link {
+  margin-left: auto; padding: 8px 16px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text-dim); text-decoration: none;
+  font-size: 13px; white-space: nowrap; flex-shrink: 0;
+  transition: border-color 0.2s;
+}
+.group-vk-link:hover { border-color: var(--accent); color: var(--accent); }
+
+/* KPI */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px; margin-bottom: 32px;
+}
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px 20px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.kpi-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.kpi-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: var(--c, var(--accent));
+}
+.kpi-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 26px; font-weight: 600;
+  color: var(--c, var(--accent)); display: block; line-height: 1;
+}
+.kpi-lbl {
+  font-size: 11px; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-top: 7px;
+}
+
+/* TWO COL */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+/* chart card */
+.ccard {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 22px;
+}
+.ccard h3 {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--text-muted); margin-bottom: 18px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* donut */
+.donut-wrap { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.donut-legend { flex: 1; min-width: 120px; }
+.legend-row {
+  display: flex; align-items: center; gap: 9px;
+  margin-bottom: 10px;
+}
+.ldot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.lname { font-size: 13px; color: var(--text-dim); flex: 1; }
+.lval {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px; font-weight: 600; color: var(--text);
+}
+.lpct {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; color: var(--text-muted);
+  width: 38px; text-align: right;
+}
+
+/* bars */
+.bar-list { display: flex; flex-direction: column; gap: 8px; }
+.brow { display: grid; grid-template-columns: 72px 1fr 46px; align-items: center; gap: 10px; }
+.brow.city { grid-template-columns: 120px 1fr 46px; }
+.blabel { font-size: 12px; color: var(--text-dim); text-align: right; }
+.btrack {
+  height: 20px; background: var(--surface2);
+  border-radius: 4px; overflow: hidden;
+}
+.bfill {
+  height: 100%; border-radius: 4px;
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+.bcount {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; color: var(--text-muted);
+  text-align: right;
+}
+
+/* posts */
+.posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.post-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px;
+  transition: border-color 0.2s;
+}
+.post-card:hover { border-color: var(--border); }
+.post-text {
+  font-size: 13px; color: var(--text-dim);
+  line-height: 1.5; margin-bottom: 12px;
+  display: -webkit-box; -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 58px;
+}
+.post-metrics {
+  display: flex; gap: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; color: var(--text-muted);
+  padding-top: 10px; border-top: 1px solid var(--border);
+}
+.pm-item { display: flex; align-items: center; gap: 4px; }
+.pm-item.hot { color: var(--accent4); }
+
+/* coverage */
+.cov-bar-track {
+  height: 6px; background: var(--surface2);
+  border-radius: 3px; overflow: hidden; margin: 10px 0;
+}
+.cov-bar-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 1s ease;
+}
+.cov-meta {
+  display: flex; justify-content: space-between;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; color: var(--text-muted);
+}
+
+/* method note */
+.method-note {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent2);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 18px; font-size: 13px;
+  color: var(--text-muted); margin-top: 20px; line-height: 1.6;
+}
+.method-note strong { color: var(--text-dim); }
+.method-note code {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+  background: var(--surface2); padding: 1px 5px;
+  border-radius: 3px; color: var(--accent3);
+}
+
+/* logout btn */
+.logout-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--text-muted); padding: 6px 14px;
+  border-radius: 6px; cursor: pointer; font-size: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  transition: border-color 0.2s;
+}
+.logout-btn:hover { border-color: #ef4444; color: #ef4444; }
+
+/* section header */
+.sec-head {
+  display: flex; align-items: baseline; gap: 14px;
+  margin-bottom: 20px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.sec-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; color: var(--accent); letter-spacing: 0.2em;
+}
+.sec-title { font-size: 16px; font-weight: 600; }
+.sec-meta { font-size: 12px; color: var(--text-muted); margin-left: auto; }
+
+.section { margin-bottom: 48px; }
+
+/* demo badge */
+.demo-badge {
+  display: inline-flex; align-items: center;
+  background: #fb923c22; color: var(--accent4);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; padding: 3px 10px; border-radius: 4px;
+  margin-left: 10px;
+}
+
+@media (max-width: 720px) {
+  .two-col { grid-template-columns: 1fr; }
+  .brow.city { grid-template-columns: 90px 1fr 40px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">VK<span>·</span>ANALYST</div>
+    <div class="header-right" id="header-right">
+      Социологический анализ аудитории
+    </div>
+  </header>
+
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen">
+    <div class="setup-icon">🔑</div>
+    <h1 class="setup-title">Введите <span>VK API</span> токен</h1>
+    <p class="setup-desc">
+      Токен нужен для доступа к данным через официальный VK API.
+      Он хранится только в памяти браузера и не передаётся никуда, кроме api.vk.com.
+    </p>
+    <div class="token-form">
+      <div class="token-input-wrap">
+        <input type="password" id="token-input" class="token-input"
+          placeholder="vk1.a.xxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+        <button class="token-eye" id="token-eye" title="Показать/скрыть токен">👁</button>
+      </div>
+      <button class="btn-primary" id="token-submit">Войти и начать анализ →</button>
+      <button class="demo-btn" id="demo-mode-btn">Запустить демо (без токена)</button>
+    </div>
+    <div class="how-to">
+      <h4>Как получить токен</h4>
+      <ol>
+        <li>Зайди на <a href="https://vk.com/apps?act=manage" target="_blank">vk.com/apps</a> → <strong>Создать приложение</strong> → тип <strong>Standalone</strong></li>
+        <li>Скопируй <strong>ID приложения</strong> (App ID)</li>
+        <li>Открой в браузере:<br>
+          <code>https://oauth.vk.com/authorize?client_id=APP_ID&scope=groups,wall,stats&response_type=token&redirect_uri=https://oauth.vk.com/blank.html</code>
+        </li>
+        <li>Разреши доступ — в адресной строке появится <code>access_token=...</code></li>
+        <li>Скопируй значение токена и вставь выше</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="main-app">
+
+    <!-- SEARCH -->
+    <div class="search-section">
+      <div class="search-label">▶ Поиск сообщества</div>
+      <div class="search-bar">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" class="search-input"
+            placeholder="Введите @screen_name или числовой ID группы (например: cyberleninka)"
+            autocomplete="off">
+        </div>
+        <button class="search-btn" id="search-btn">Анализировать</button>
+      </div>
+      <div class="recent-searches" id="recent-wrap" style="display:none">
+        <span class="recent-label">Недавние:</span>
+        <div id="recent-tags"></div>
+      </div>
+    </div>
+
+    <!-- STATES -->
+    <div id="state-idle" class="active">
+      <div class="idle-placeholder">
+        <div class="big-icon">📊</div>
+        <p>Введите название сообщества ВКонтакте<br>для получения социологической аналитики</p>
+      </div>
+    </div>
+
+    <div id="state-loading">
+      <div class="loader-wrap">
+        <div class="spinner"></div>
+        <ul class="loader-steps" id="loader-steps">
+          <li id="step-group" class="pending">Загрузка информации о группе</li>
+          <li id="step-members" class="pending">Получение участников</li>
+          <li id="step-posts" class="pending">Загрузка публикаций</li>
+          <li id="step-process" class="pending">Обработка данных</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="state-error">
+      <div class="error-box">
+        <div class="error-icon">⚠️</div>
+        <div class="error-title">Ошибка загрузки</div>
+        <div class="error-msg" id="error-msg">Не удалось получить данные</div>
+        <button class="error-retry" id="error-retry">Попробовать снова</button>
+      </div>
+    </div>
+
+    <div id="state-result" id="result-panel">
+      <!-- динамически заполняется JS -->
+    </div>
+
+  </div><!-- /main-app -->
+</div><!-- /wrap -->
+
+<script>
+// ─────────────────────────────────────
+// STATE
+// ─────────────────────────────────────
+let VK_TOKEN = null;
+let IS_DEMO = false;
+let recentSearches = [];
+
+// ─────────────────────────────────────
+// MOCK DATA
+// ─────────────────────────────────────
+const MOCK_GROUP = {
+  id: 29534144, name: "КиберЛенинка", screen_name: "cyberleninka",
+  members_count: 287943, description: "Виртуальная библиотека научных публикаций",
+  verified: 1, photo_200: ""
+};
+function makeMockMembers() {
+  const cities = ["Москва","Санкт-Петербург","Новосибирск","Екатеринбург","Казань",
+    "Нижний Новгород","Самара","Челябинск","Омск","Ростов-на-Дону","Уфа","Красноярск","Воронеж","Пермь"];
+  const members = [];
+  for (let i = 0; i < 220; i++) {
+    const sex = i < 20 ? 0 : (i % 3 === 0 ? 2 : 1);
+    const year = 1975 + (i % 32);
+    const month = (i % 12) + 1;
+    const day = (i % 28) + 1;
+    const cityIdx = i % cities.length;
+    members.push({
+      id: 1000 + i, sex,
+      bdate: i < 20 ? "" : `${day}.${month}.${year}`,
+      city: { id: cityIdx + 1, title: cities[cityIdx] }
+    });
+  }
+  return members;
+}
+const MOCK_POSTS = [
+  { id:1, text:"Новые статьи по социологии в открытом доступе. КиберЛенинка пополнилась более 5000 новых работ", likes:{count:234}, reposts:{count:45}, comments:{count:17} },
+  { id:2, text:"Исследование цифровых следов пользователей: методология и практика", likes:{count:189}, reposts:{count:62}, comments:{count:31} },
+  { id:3, text:"Методология анализа социальных сетей как источника эмпирических данных", likes:{count:412}, reposts:{count:98}, comments:{count:54} },
+  { id:4, text:"Публикации по теории графов и сетевому анализу — новые поступления", likes:{count:156}, reposts:{count:23}, comments:{count:9} },
+  { id:5, text:"Квантитативные методы в современной социологии: учебное пособие", likes:{count:287}, reposts:{count:71}, comments:{count:43} },
+  { id:6, text:"Цифровизация библиотечных фондов: тенденции и перспективы", likes:{count:167}, reposts:{count:31}, comments:{count:14} },
+  { id:7, text:"Анализ больших данных в гуманитарных науках — обзор методов", likes:{count:341}, reposts:{count:84}, comments:{count:67} },
+  { id:8, text:"Открытый доступ к диссертациям и авторефератам — 2026", likes:{count:523}, reposts:{count:112}, comments:{count:78} },
+  { id:9, text:"Рейтинг российских научных журналов 2025 года — подробный разбор", likes:{count:445}, reposts:{count:93}, comments:{count:58} },
+  { id:10, text:"Цифровой след студента при освоении образовательного маршрута", likes:{count:198}, reposts:{count:39}, comments:{count:22} },
+];
+
+// ─────────────────────────────────────
+// VK API
+// ─────────────────────────────────────
+const API_BASE = "https://api.vk.com/method";
+const API_V = "5.199";
+
+function vkCall(method, params) {
+  const p = new URLSearchParams({ ...params, access_token: VK_TOKEN, v: API_V });
+  return fetch(`${API_BASE}/${method}?${p}`)
+    .then(r => r.json())
+    .then(d => {
+      if (d.error) throw new Error(`VK API ${d.error.error_code}: ${d.error.error_msg}`);
+      return d.response;
+    });
+}
+
+async function fetchGroupInfo(query) {
+  const r = await vkCall("groups.getById", { group_id: query, fields: "description,members_count,verified,photo_200" });
+  const groups = r.groups || r;
+  return Array.isArray(groups) ? groups[0] : groups;
+}
+
+async function fetchMembers(groupId, count = 500) {
+  const r = await vkCall("groups.getMembers", {
+    group_id: groupId, fields: "sex,bdate,city", count: Math.min(count, 1000), offset: 0
+  });
+  return r.items || [];
+}
+
+async function fetchPosts(ownerId) {
+  try {
+    const r = await vkCall("wall.get", { owner_id: `-${ownerId}`, count: 10, filter: "owner" });
+    return r.items || [];
+  } catch { return []; }
+}
+
+// ─────────────────────────────────────
+// DATA PROCESSING
+// ─────────────────────────────────────
+const CURRENT_YEAR = new Date().getFullYear();
+
+function processGender(members) {
+  let male = 0, female = 0, unknown = 0;
+  members.forEach(m => {
+    if (m.sex === 1) male++;
+    else if (m.sex === 2) female++;
+    else unknown++;
+  });
+  return { male, female, unknown };
+}
+
+function processAge(members) {
+  const buckets = {"до 18":0,"18–24":0,"25–34":0,"35–44":0,"45–54":0,"55+":0};
+  let total = 0, noBdate = 0, sumAge = 0;
+  members.forEach(m => {
+    const parts = (m.bdate || "").split(".");
+    if (parts.length === 3) {
+      const year = parseInt(parts[2]);
+      if (year > 1920 && year <= CURRENT_YEAR) {
+        const age = CURRENT_YEAR - year;
+        sumAge += age; total++;
+        if (age < 18) buckets["до 18"]++;
+        else if (age < 25) buckets["18–24"]++;
+        else if (age < 35) buckets["25–34"]++;
+        else if (age < 45) buckets["35–44"]++;
+        else if (age < 55) buckets["45–54"]++;
+        else buckets["55+"]++;
+      } else noBdate++;
+    } else noBdate++;
+  });
+  return { buckets, total, noBdate, avgAge: total ? (sumAge/total).toFixed(1) : null };
+}
+
+function processCities(members, topN = 10) {
+  const map = {};
+  members.forEach(m => {
+    const city = m.city && m.city.title;
+    if (city) map[city] = (map[city] || 0) + 1;
+  });
+  const sorted = Object.entries(map).sort((a,b) => b[1]-a[1]);
+  return { top: sorted.slice(0, topN), total: sorted.reduce((s,[,v])=>s+v,0), unique: sorted.length };
+}
+
+function processEngagement(posts) {
+  if (!posts.length) return null;
+  const avg = arr => (arr.reduce((s,v)=>s+v,0)/arr.length).toFixed(1);
+  const likes = posts.map(p => p.likes?.count || 0);
+  const reposts = posts.map(p => p.reposts?.count || 0);
+  const comments = posts.map(p => p.comments?.count || 0);
+  return { avgLikes: avg(likes), avgReposts: avg(reposts), avgComments: avg(comments) };
+}
+
+// ─────────────────────────────────────
+// SVG DONUT
+// ─────────────────────────────────────
+function buildDonut(male, female, unknown) {
+  const total = male + female + unknown || 1;
+  const cx = 70, cy = 70, r = 50, sw = 18;
+  const vals = [male, female, unknown];
+  const colors = ["#4f9cf9","#f472b6","#475569"];
+  const labels = ["М","Ж","?"];
+  const hasAny = vals.filter(v=>v>0).length;
+  let paths = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#161b27" stroke-width="${sw}"/>`;
+  let cur = 0;
+  const gap = hasAny > 1 ? 3 : 0;
+  const sweep_total = 360 - hasAny * gap;
+  vals.forEach((val, i) => {
+    if (!val) return;
+    const sweep = (val / total) * sweep_total;
+    const s = (cur + gap/2) * Math.PI / 180 - Math.PI/2;
+    const e = (cur + gap/2 + sweep) * Math.PI / 180 - Math.PI/2;
+    const x1 = cx + r*Math.cos(s), y1 = cy + r*Math.sin(s);
+    const x2 = cx + r*Math.cos(e), y2 = cy + r*Math.sin(e);
+    const large = sweep > 180 ? 1 : 0;
+    paths += `<path d="M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="${colors[i]}" stroke-width="${sw}" stroke-linecap="round"/>`;
+    cur += sweep + gap;
+  });
+  paths += `<text x="${cx}" y="${cy-5}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="16" font-weight="600" fill="#e2e8f0">${total}</text>`;
+  paths += `<text x="${cx}" y="${cy+11}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#64748b">ВСЕГО</text>`;
+  return `<svg width="140" height="140" viewBox="0 0 140 140">${paths}</svg>`;
+}
+
+// ─────────────────────────────────────
+// BAR
+// ─────────────────────────────────────
+function bar(label, count, max, color, cls="") {
+  const pct = max ? Math.round(count/max*100) : 0;
+  return `<div class="brow ${cls}">
+    <div class="blabel">${label}</div>
+    <div class="btrack"><div class="bfill" style="width:${pct}%;background:${color}"></div></div>
+    <div class="bcount">${count}</div>
+  </div>`;
+}
+
+// ─────────────────────────────────────
+// FORMAT
+// ─────────────────────────────────────
+function fmt(n) {
+  if (n >= 1e6) return (n/1e6).toFixed(1)+"М";
+  if (n >= 1e3) return (n/1e3).toFixed(1)+"К";
+  return n.toString();
+}
+
+// ─────────────────────────────────────
+// RENDER RESULT
+// ─────────────────────────────────────
+function renderResult(group, members, posts, isDemo) {
+  const g = processGender(members);
+  const age = processAge(members);
+  const city = processCities(members);
+  const eng = processEngagement(posts);
+  const total = members.length;
+  const coveragePct = total ? (age.total/total*100).toFixed(1) : 0;
+
+  // Gender ratio
+  const gRatio = g.male > 0 && g.female > 0
+    ? (g.female > g.male ? `${(g.female/g.male).toFixed(1)}:1 Ж/М` : `1:${(g.male/g.female).toFixed(1)} М/Ж`)
+    : "н/д";
+
+  // Donut
+  const donutSvg = buildDonut(g.male, g.female, g.unknown);
+  const gTotal = g.male + g.female + g.unknown || 1;
+  const mPct = Math.round(g.male/gTotal*100);
+  const fPct = Math.round(g.female/gTotal*100);
+  const uPct = 100 - mPct - fPct;
+
+  // Age bars
+  const ageBuckets = ["до 18","18–24","25–34","35–44","45–54","55+"];
+  const ageColors = ["#818cf8","#4f9cf9","#34d399","#a78bfa","#fb923c","#f472b6"];
+  const maxAge = Math.max(...ageBuckets.map(b=>age.buckets[b]||0));
+  const ageBarsHtml = ageBuckets.map((b,i)=>bar(b, age.buckets[b]||0, maxAge, ageColors[i])).join("");
+
+  // City bars
+  const maxCity = city.top[0]?.[1] || 1;
+  const cityColors = ["#4f9cf9","#34d399","#a78bfa","#fb923c","#f472b6","#818cf8","#2dd4bf","#fbbf24","#60a5fa","#c084fc"];
+  const cityBarsHtml = city.top.map(([name,cnt],i)=>
+    bar(name.length>16?name.slice(0,14)+"…":name, cnt, maxCity, cityColors[i%cityColors.length], "city")
+  ).join("");
+
+  // Posts
+  let postsHtml = "";
+  if (posts.length) {
+    const avgLikes = parseFloat(eng.avgLikes);
+    postsHtml = `
+      <section class="section">
+        <div class="sec-head">
+          <span class="sec-num">03</span>
+          <span class="sec-title">Активность контента</span>
+          <span class="sec-meta">${posts.length} публикаций</span>
+        </div>
+        <div class="kpi-strip" style="margin-bottom:16px">
+          <div class="kpi-card" style="--c:var(--accent4)"><span class="kpi-val">${eng.avgLikes}</span><div class="kpi-lbl">Сред. лайков</div></div>
+          <div class="kpi-card" style="--c:var(--accent3)"><span class="kpi-val">${eng.avgReposts}</span><div class="kpi-lbl">Сред. репостов</div></div>
+          <div class="kpi-card" style="--c:var(--accent2)"><span class="kpi-val">${eng.avgComments}</span><div class="kpi-lbl">Сред. комментариев</div></div>
+        </div>
+        <div class="posts-grid">
+          ${posts.map(p => {
+            const txt = (p.text||"(без текста)").slice(0,160);
+            const likes = p.likes?.count||0;
+            const hot = likes > avgLikes*1.5 ? "hot" : "";
+            return `<div class="post-card">
+              <div class="post-text">${txt}</div>
+              <div class="post-metrics">
+                <div class="pm-item ${hot}">♥ ${likes}</div>
+                <div class="pm-item">↪ ${p.reposts?.count||0}</div>
+                <div class="pm-item">💬 ${p.comments?.count||0}</div>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </section>`;
+  }
+
+  // Avatar
+  const avatarHtml = group.photo_200
+    ? `<img src="${group.photo_200}" alt="avatar">`
+    : `<span>📚</span>`;
+
+  const demoBadge = isDemo ? `<span class="demo-badge">DEMO</span>` : "";
+
+  document.getElementById("state-result").innerHTML = `
+    <!-- GROUP HERO -->
+    <div class="group-hero">
+      <div class="group-avatar">${avatarHtml}</div>
+      <div style="flex:1;min-width:0">
+        <div class="group-name">${group.name}${demoBadge}${group.verified?'<span class="verified-check" title="Верифицировано"> ✓</span>':''}</div>
+        <div class="group-meta">
+          <div class="group-badge">Подписчиков: <span class="val">${fmt(group.members_count||0)}</span></div>
+          <div class="group-badge">@<span class="val">${group.screen_name||group.id}</span></div>
+          ${group.description ? `<div class="group-badge" style="max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${group.description.slice(0,80)}</div>` : ""}
+        </div>
+      </div>
+      <a href="https://vk.com/${group.screen_name||'club'+group.id}" target="_blank" class="group-vk-link">Открыть ВКонтакте ↗</a>
+    </div>
+
+    <!-- KPI -->
+    <div class="kpi-strip">
+      <div class="kpi-card" style="--c:var(--accent)"><span class="kpi-val">${total}</span><div class="kpi-lbl">Профилей проанализировано</div></div>
+      <div class="kpi-card" style="--c:var(--accent3)"><span class="kpi-val">${coveragePct}%</span><div class="kpi-lbl">С указанным возрастом</div></div>
+      <div class="kpi-card" style="--c:var(--accent2)"><span class="kpi-val">${age.avgAge || "н/д"}</span><div class="kpi-lbl">Средний возраст</div></div>
+      <div class="kpi-card" style="--c:var(--accent4)"><span class="kpi-val">${city.unique}</span><div class="kpi-lbl">Уникальных городов</div></div>
+      <div class="kpi-card" style="--c:var(--female)"><span class="kpi-val" style="font-size:16px">${gRatio}</span><div class="kpi-lbl">Соотношение полов</div></div>
+    </div>
+
+    <!-- SECTION 1: DEMOGRAPHICS -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-num">01</span>
+        <span class="sec-title">Демографическая структура</span>
+        <span class="sec-meta">n = ${total}</span>
+      </div>
+      <div class="two-col">
+        <div class="ccard">
+          <h3>Распределение по полу</h3>
+          <div class="donut-wrap">
+            ${donutSvg}
+            <div class="donut-legend">
+              <div class="legend-row">
+                <div class="ldot" style="background:var(--male)"></div>
+                <span class="lname">Мужчины</span>
+                <span class="lval">${g.male}</span>
+                <span class="lpct">${mPct}%</span>
+              </div>
+              <div class="legend-row">
+                <div class="ldot" style="background:var(--female)"></div>
+                <span class="lname">Женщины</span>
+                <span class="lval">${g.female}</span>
+                <span class="lpct">${fPct}%</span>
+              </div>
+              <div class="legend-row">
+                <div class="ldot" style="background:var(--unknown)"></div>
+                <span class="lname">Не указан</span>
+                <span class="lval">${g.unknown}</span>
+                <span class="lpct">${uPct}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ccard">
+          <h3>Возрастные группы</h3>
+          <div class="bar-list">${ageBarsHtml}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: GEOGRAPHY -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-num">02</span>
+        <span class="sec-title">Географическое распределение</span>
+        <span class="sec-meta">Топ-10 городов из ${city.unique}</span>
+      </div>
+      <div class="ccard">
+        <h3>Численность подписчиков по городам</h3>
+        <div class="bar-list">${cityBarsHtml}</div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: POSTS -->
+    ${postsHtml}
+
+    <!-- COVERAGE -->
+    <section class="section">
+      <div class="sec-head">
+        <span class="sec-num">0${posts.length ? 4 : 3}</span>
+        <span class="sec-title">Качество данных</span>
+      </div>
+      <div class="ccard">
+        <p style="font-size:13px;color:var(--text-dim)">Доля профилей с указанной датой рождения</p>
+        <div class="cov-bar-track"><div class="cov-bar-fill" style="width:${coveragePct}%"></div></div>
+        <div class="cov-meta"><span>${age.total} из ${total} профилей</span><span>${coveragePct}%</span></div>
+      </div>
+      <div class="method-note">
+        <strong>Методологическое примечание.</strong>
+        Анализ выполнен на выборке <strong>${total}</strong> профилей.
+        Пользователи без даты рождения (${age.noBdate} чел.) исключены из возрастного расчёта.
+        Данные получены через VK API v5.199 (<code>groups.getMembers</code>, поля
+        <code>sex, bdate, city</code>). Версия API зафиксирована.
+      </div>
+    </section>
+  `;
+}
+
+// ─────────────────────────────────────
+// ANALYSIS FLOW
+// ─────────────────────────────────────
+function setState(s) {
+  ["idle","loading","error","result"].forEach(n => {
+    const el = document.getElementById(`state-${n}`);
+    el.classList.toggle("active", n === s);
+  });
+}
+
+function stepDone(id) {
+  const el = document.getElementById(id);
+  el.className = "done";
+}
+function stepActive(id) {
+  const el = document.getElementById(id);
+  el.className = "active";
+}
+function resetSteps() {
+  ["step-group","step-members","step-posts","step-process"].forEach(id => {
+    document.getElementById(id).className = "pending";
+  });
+}
+
+async function analyze(query) {
+  if (!query.trim()) return;
+  const q = query.trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?vk\.com\//,"");
+
+  setState("loading");
+  resetSteps();
+
+  // add to recent
+  if (!recentSearches.includes(q)) {
+    recentSearches.unshift(q);
+    if (recentSearches.length > 6) recentSearches.pop();
+    renderRecent();
+  }
+
+  try {
+    if (IS_DEMO) {
+      await new Promise(r => setTimeout(r, 400));
+      stepDone("step-group"); stepActive("step-members");
+      await new Promise(r => setTimeout(r, 600));
+      stepDone("step-members"); stepActive("step-posts");
+      await new Promise(r => setTimeout(r, 400));
+      stepDone("step-posts"); stepActive("step-process");
+      await new Promise(r => setTimeout(r, 300));
+      stepDone("step-process");
+      setState("result");
+      renderResult(MOCK_GROUP, makeMockMembers(), MOCK_POSTS, true);
+    } else {
+      stepActive("step-group");
+      const group = await fetchGroupInfo(q);
+      stepDone("step-group"); stepActive("step-members");
+
+      const members = await fetchMembers(group.id, 500);
+      stepDone("step-members"); stepActive("step-posts");
+
+      const posts = await fetchPosts(group.id);
+      stepDone("step-posts"); stepActive("step-process");
+
+      await new Promise(r => setTimeout(r, 100)); // tiny pause for visual
+      stepDone("step-process");
+
+      setState("result");
+      renderResult(group, members, posts, false);
+    }
+  } catch(err) {
+    setState("error");
+    document.getElementById("error-msg").textContent = err.message || "Проверьте идентификатор группы и токен.";
+  }
+}
+
+// ─────────────────────────────────────
+// RECENT SEARCHES
+// ─────────────────────────────────────
+function renderRecent() {
+  const wrap = document.getElementById("recent-wrap");
+  const tags = document.getElementById("recent-tags");
+  if (!recentSearches.length) { wrap.style.display = "none"; return; }
+  wrap.style.display = "flex";
+  tags.innerHTML = recentSearches.map(s =>
+    `<button class="recent-tag" onclick="quickSearch('${s}')">${s}</button>`
+  ).join("");
+}
+function quickSearch(q) {
+  document.getElementById("search-input").value = q;
+  analyze(q);
+}
+
+// ─────────────────────────────────────
+// TOKEN SETUP
+// ─────────────────────────────────────
+function showApp() {
+  document.getElementById("setup-screen").style.display = "none";
+  document.getElementById("main-app").style.display = "block";
+  document.getElementById("header-right").innerHTML =
+    `<button class="logout-btn" id="logout-btn">Сменить токен</button>`;
+  document.getElementById("logout-btn").onclick = () => {
+    VK_TOKEN = null; IS_DEMO = false;
+    document.getElementById("setup-screen").style.display = "";
+    document.getElementById("main-app").style.display = "none";
+    document.getElementById("header-right").textContent = "Социологический анализ аудитории";
+    setState("idle");
+  };
+  document.getElementById("search-input").focus();
+}
+
+// ─────────────────────────────────────
+// EVENT LISTENERS
+// ─────────────────────────────────────
+document.addEventListener("DOMContentLoaded", () => {
+
+  // token eye
+  document.getElementById("token-eye").onclick = () => {
+    const inp = document.getElementById("token-input");
+    inp.type = inp.type === "password" ? "text" : "password";
+  };
+
+  // submit token
+  document.getElementById("token-submit").onclick = () => {
+    const t = document.getElementById("token-input").value.trim();
+    if (!t) { alert("Введите токен"); return; }
+    VK_TOKEN = t; IS_DEMO = false;
+    showApp();
+  };
+  document.getElementById("token-input").onkeydown = e => {
+    if (e.key === "Enter") document.getElementById("token-submit").click();
+  };
+
+  // demo mode
+  document.getElementById("demo-mode-btn").onclick = () => {
+    IS_DEMO = true; VK_TOKEN = "demo";
+    showApp();
+    // pre-fill and run
+    document.getElementById("search-input").value = "cyberleninka";
+    analyze("cyberleninka");
+  };
+
+  // search
+  document.getElementById("search-btn").onclick = () => {
+    analyze(document.getElementById("search-input").value);
+  };
+  document.getElementById("search-input").onkeydown = e => {
+    if (e.key === "Enter") document.getElementById("search-btn").click();
+  };
+
+  // error retry
+  document.getElementById("error-retry").onclick = () => {
+    setState("idle");
+  };
+
+});
+</script>
+</body>
+</html>
